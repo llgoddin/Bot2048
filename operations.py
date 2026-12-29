@@ -131,16 +131,7 @@ def move(game, newTile=True):
     else:
         __combine_tiles(game['board'], xDirec, yDirec)
 
-    # compress tiles
-
-    # The problem with this compression code is simple, its ugly. time to try again
-    # The addition of cycles works but is extremely sloppy, im going to try to
-    # clean it up after debugging carefully
-    # I originally thought combination and compression would have to scan the
-    # array in opposite directions
-    # The commented code below works for opposite directions but the new code
-    # will work for the same direction (FIXED)
-
+    # A tile can cross three empty cells, one per pass.
     for _ in range(3):
         for i in range(start, end + xDirec, iterator):
             for j in range(start, end + yDirec, iterator):
@@ -148,27 +139,13 @@ def move(game, newTile=True):
                     game['board'][i][j] = game['board'][i + yDirec][j + xDirec]
                     game['board'][i + yDirec][j + xDirec] = 0
 
-    # this was a much harder fix than i anticipated, ill try again later
-
-    # for i in range(start, end + xDirec, iterator):
-    #     for j in range(start, end + yDirec, iterator):
-    #         if board[i][j] == 0:
-    #             for searchDist in range(start, end - (j - xDirec)):
-    #                 if board[i + (yDirec * searchDist)] \
-    #                         [j + (xDirec * searchDist)] != 0:
-    #                     board[i][j] = board[i + (yDirec * searchDist)] \
-    #                         [j + (xDirec * searchDist)]
-    #                     board[i + (yDirec * searchDist)] \
-    #                         [j + (xDirec * searchDist)] = 0
-    #                     break
-
     if boardCopy != game['board'] and newTile:
         gen_tile(game)
         game['totalMoves'] += 1
 
 
 def check_game_lost(game):
-    """Checks a game board for possible moves, returns True if the board can be moved"""
+    """Set and return game['lost']: True when no direction changes the board."""
 
     moves = [CONFIG['Up'], CONFIG['Left'], CONFIG['Down'], CONFIG['Right']]
     movesLeft = 4
