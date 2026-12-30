@@ -127,10 +127,6 @@ def __map_tile_sizes(game):
 
     tileInfo['values'].remove(0)
 
-    # if tileInfo['values'][0] > 2047:
-    #     print('Game ' + str(game['id']) + ' has reached '
-    #           + str(tileInfo['values'][0]))
-
     return tileInfo
 
 
@@ -175,9 +171,6 @@ def __check_corner_stacking(game):
     score = 0
 
     score += __compare_tile_coords(largestTiles, secondTiles)
-
-    # test the following to see if it improves sessions
-    # score += __compare_tile_coords(largestTiles, thirdTiles)
     score += __compare_tile_coords(secondTiles, thirdTiles)
 
     return score
@@ -203,17 +196,6 @@ def __compare_tile_coords(largerTile, smallerTile):
 
 def my_algorithm(game, replay=False):
     """Algorithm for autonomously playing 2048"""
-
-    # I'm going to try applying different weights to game states in order
-    # to choose the best move
-    # Important things are going to include keeping the largest tiles in the corner
-
-    # The agent uses 4 scores high tile, combo, corner stack and a total of the 3
-
-    # High tile: returns the value of the largest tile being in the corner
-    # Combo: weights the value of potential combinations AFTER the move
-    # Corner Stack: scores the number of large tiles stacked next to each other
-    # Total: sum of the other 3 scores
 
     moves = [CONFIG['Up'], CONFIG['Left'], CONFIG['Down'], CONFIG['Right']]
     scoresBreakDown = {}
@@ -245,13 +227,6 @@ def my_algorithm(game, replay=False):
             tempGame['move'] = nextM
 
             tempScore = max(tempScore, __combo_check(tempGame))
-            # if highTileScore == 0:
-            #     GameOperations.move(tempGame, newTile=False)
-            #     s = __corner_check(tempGame['board'])
-            #     if tempHighTileScore < s:
-            #         tempHighTileScore = s
-            #     del tempGame
-            #     tempGame = copy.deepcopy(filterGame)
 
         highTileScore += tempHighTileScore
 
@@ -264,14 +239,12 @@ def my_algorithm(game, replay=False):
         if tempGame['board'] == filterGame['board']:
             totalScore = -1
 
-        # record the move score and reset temp board
         scoresBreakDown[m] = [totalScore,
                               highTileScore, comboScore, cornerStackScore]
         if totalScore == -1:
             scoresBreakDown[m] = totalScore
         moveScoresDict[m] = totalScore
 
-    # search moveScoresDict for the best move and return it
     bestMove = CONFIG['Up']
     scoreData = []
     for key, value in moveScoresDict.items():
